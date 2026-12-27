@@ -12,7 +12,7 @@ uma credencial que tenha acesso de leitura antes de instalar.
 Na pasta `deploy/wechats`, execute:
 
 ```bash
-bash install.sh instalar teste.exemplo.com.br admin@exemplo.com.br wechats-v0.1.0-rc.5
+bash install.sh instalar teste.exemplo.com.br admin@exemplo.com.br wechats-v0.1.0-rc.6
 ```
 
 O arquivo privado `.env` guarda o e-mail e a senha inicial de administrador
@@ -35,6 +35,30 @@ os volumes existentes. Se a nova versão executar migrações incompatíveis, a
 recuperação exige restaurar o banco e a configuração correspondentes antes de
 subir as imagens anteriores. Valide esse procedimento em homologação antes de
 aplicar uma atualização no servidor definitivo.
+
+### Restaurar um backup para testar a versão anterior
+
+Use um servidor isolado com as portas 80 e 443 livres e uma cópia da pasta do
+instalador. Copie para ele o dump e a configuração correspondentes, mantendo
+o subdomínio de recuperação nessa cópia de `config.env`. Rode os comandos a
+seguir somente em um projeto Docker novo, com banco vazio:
+
+```bash
+backup=/caminho/absoluto/do/backup
+restaurar=(docker compose --project-name wechats-restauracao --env-file "$backup/config.env")
+"${restaurar[@]}" up -d --wait postgres
+"${restaurar[@]}" exec -T postgres pg_restore --exit-on-error --no-owner \
+  --section=pre-data -U wechats -d wechats < "$backup/postgres.dump"
+"${restaurar[@]}" exec -T postgres psql -U wechats -d wechats -v ON_ERROR_STOP=1 \
+  -c 'ALTER FUNCTION public.immutable_unaccent(text) SET search_path TO pg_catalog, public;'
+"${restaurar[@]}" exec -T postgres pg_restore --exit-on-error --no-owner \
+  --section=data --section=post-data -U wechats -d wechats < "$backup/postgres.dump"
+"${restaurar[@]}" up -d --wait --wait-timeout 240
+```
+
+O ajuste de `search_path` permite que o índice de etiquetas seja recriado na
+restauração. O dump cobre o banco PostgreSQL. Para recuperar anexos e outros
+arquivos, restaure também os volumes do snapshot correspondente.
 
 Para repetir a subida após corrigir um problema, use a mesma versão configurada
 no `.env`. Para consultar o estado dos serviços:

@@ -104,7 +104,7 @@ jobs:
       - name: Atualizar e restaurar dados de teste
         env:
           GHCR_TOKEN: ${{ github.token }}
-          VERSAO_BASE: wechats-v0.1.0-rc.4
+          VERSAO_BASE: wechats-v0.1.0-rc.5
           WECHATS_PROXY_HTTP_PORT: "18080"
           WECHATS_PROXY_HTTPS_PORT: "18443"
         run: |
@@ -126,7 +126,11 @@ jobs:
           restore=(docker compose --project-name wechats-restauracao --env-file "$backup/config.env")
           "${restore[@]}" up -d --wait postgres
           "${restore[@]}" exec -T postgres pg_restore --exit-on-error --no-owner \
-            -U wechats -d wechats < "$backup/postgres.dump"
+            --section=pre-data -U wechats -d wechats < "$backup/postgres.dump"
+          "${restore[@]}" exec -T postgres psql -U wechats -d wechats -v ON_ERROR_STOP=1 \
+            -c 'ALTER FUNCTION public.immutable_unaccent(text) SET search_path TO pg_catalog, public;'
+          "${restore[@]}" exec -T postgres pg_restore --exit-on-error --no-owner \
+            --section=data --section=post-data -U wechats -d wechats < "$backup/postgres.dump"
           "${restore[@]}" up -d --wait --wait-timeout 240
           [[ $("${restore[@]}" exec -T postgres psql -U wechats -d wechats -Atc 'SELECT id FROM wechats_teste_instalador;') == 1 ]]
           echo 'Dados preservados na atualização e restaurados com a versão anterior.'
