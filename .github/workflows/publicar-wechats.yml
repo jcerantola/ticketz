@@ -85,3 +85,48 @@ jobs:
           if [[ -f .env ]]; then
             docker compose ps -a
           fi
+
+  validar-atualizacao:
+    needs: publicar
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    permissions:
+      contents: read
+      packages: read
+    defaults:
+      run:
+        working-directory: deploy/wechats
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Atualizar e restaurar dados de teste
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+          VERSAO_BASE: wechats-v0.1.0-rc.4
+          WECHATS_PROXY_HTTP_PORT: "18080"
+          WECHATS_PROXY_HTTPS_PORT: "18443"
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          bash install.sh instalar wechats.test admin@wechats.test "$VERSAO_BASE"
+
+          docker compose exec -T postgres psql -U wechats -d wechats -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE TABLE wechats_teste_instalador (id integer PRIMARY KEY);
+          INSERT INTO wechats_teste_instalador VALUES (1);
+          SQL
+          bash install.sh atualizar "$GITHUB_REF_NAME"
+          grep -qx "WECHATS_VERSION=$GITHUB_REF_NAME" .env
+          [[ $(docker compose exec -T postgres psql -U wechats -d wechats -Atc 'SELECT id FROM wechats_teste_instalador;') == 1 ]]
+
+          backups=(backups/"$VERSAO_BASE".*)
+          backup=${backups[0]}
+          test -s "$backup/postgres.dump"
+          docker compose stop proxy
+          restore=(docker compose --project-name wechats-restauracao --env-file "$backup/config.env")
+          "${restore[@]}" up -d --wait postgres
+          "${restore[@]}" exec -T postgres pg_restore --exit-on-error --no-owner \
+            -U wechats -d wechats < "$backup/postgres.dump"
+          "${restore[@]}" up -d --wait --wait-timeout 240
+          [[ $("${restore[@]}" exec -T postgres psql -U wechats -d wechats -Atc 'SELECT id FROM wechats_teste_instalador;') == 1 ]]
+          echo 'Dados preservados na atualização e restaurados com a versão anterior.'
