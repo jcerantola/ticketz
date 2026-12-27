@@ -58,6 +58,8 @@ jobs:
       - name: Instalar com banco vazio e verificar login
         env:
           GHCR_TOKEN: ${{ github.token }}
+          WECHATS_PROXY_HTTP_PORT: "18080"
+          WECHATS_PROXY_HTTPS_PORT: "18443"
         run: |
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           bash install.sh instalar wechats.test admin@wechats.test "$GITHUB_REF_NAME"
