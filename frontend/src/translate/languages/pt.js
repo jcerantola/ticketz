@@ -1275,6 +1275,11 @@ const messages = {
         openPaymentLink: "Abrir link de pagamento"
       },
       messagesInput: {
+        pixTitle: "Enviar PIX",
+        pixCode: "Código PIX Copia e Cola",
+        pixHelp: "O código será enviado em uma mensagem separada.",
+        pixInvalid: "Cole o código PIX Copia e Cola completo.",
+        pixCancel: "Cancelar",
         placeholderOpen: "Digite uma mensagem",
         placeholderClosed:
           "Reabra ou aceite esse ticket para enviar uma mensagem.",
@@ -1405,6 +1410,8 @@ const messages = {
         ERR_WAPP_INVALID_CONTACT: "Este não é um número de Whatsapp válido.",
         ERR_WAPP_DOWNLOAD_MEDIA:
           "Não foi possível baixar mídia do WhatsApp. Verifique a página de conexões.",
+        ERR_INVALID_PIX_MESSAGE:
+          "Não foi possível enviar o código PIX neste atendimento.",
         ERR_INVALID_CREDENTIALS:
           "Erro de autenticação. Por favor, tente novamente.",
         ERR_SENDING_WAPP_MSG:

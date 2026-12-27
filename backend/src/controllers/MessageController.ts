@@ -131,13 +131,25 @@ export const historyByMessageId = async (
 
 export const store = async (req: Request, res: Response): Promise<Response> => {
   const { ticketId } = req.params;
-  const { body, quotedMsg }: MessageData = req.body;
+  const { body, quotedMsg, pix }: MessageData & { pix?: boolean } = req.body;
   const medias = req.files as Express.Multer.File[];
   const { companyId } = req.user;
   const userId = Number(req.user.id) || null;
 
   const ticket = await ShowTicketService(ticketId, companyId);
   const { channel } = ticket;
+  if (
+    pix === true &&
+    (channel !== "whatsapp" ||
+      ticket.isGroup ||
+      ticket.status !== "open" ||
+      medias?.length ||
+      typeof body !== "string" ||
+      !/^000201[^\r\n]*6304[\da-f]{4}$/i.test(body.trim()))
+  ) {
+    throw new AppError("ERR_INVALID_PIX_MESSAGE", 400);
+  }
+
   if (channel === "whatsapp") {
     await SetTicketMessagesAsRead(ticket);
     if (!ticket.isGroup) {
@@ -153,7 +165,9 @@ export const store = async (req: Request, res: Response): Promise<Response> => {
     }
   }
 
-  if (medias) {
+  if (pix === true) {
+    await SendWhatsAppMessage({ body: body.trim(), ticket, userId, pix: true });
+  } else if (medias) {
     if (channel === "whatsapp") {
       await Promise.all(
         medias.map(async (media: Express.Multer.File) => {

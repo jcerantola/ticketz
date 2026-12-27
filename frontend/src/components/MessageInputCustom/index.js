@@ -41,6 +41,7 @@ import { isString, isEmpty, isObject, has } from "lodash";
 import { i18n } from "../../translate/i18n";
 import api from "../../services/api";
 import RecordingTimer from "./RecordingTimer";
+import SendPixButton from "./SendPixButton";
 import { ReplyMessageContext } from "../../context/ReplyingMessage/ReplyingMessageContext";
 import { AuthContext } from "../../context/Auth/AuthContext";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
@@ -1196,6 +1197,19 @@ const MessageInputCustom = props => {
             icon={faSignature}
             tooltip={i18n.t("messagesInput.signMessage")}
           />
+
+          {ticket.channel === "whatsapp" &&
+            !ticket.isGroup &&
+            ticketStatus === "open" && (
+              <SendPixButton
+                key={ticketId}
+                disabled={disableOption || Boolean(editingMessage)}
+                onSend={body =>
+                  api.post(`/messages/${ticketId}`, { body, pix: true })
+                }
+                onError={toastError}
+              />
+            )}
 
           <CustomInput
             loading={loading}

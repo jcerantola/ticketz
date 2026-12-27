@@ -1275,6 +1275,11 @@ const messages = {
         openPaymentLink: "Open payment link"
       },
       messagesInput: {
+        pixTitle: "Send Pix",
+        pixCode: "Pix copy-and-paste code",
+        pixHelp: "The code will be sent in a separate message.",
+        pixInvalid: "Paste the complete Pix copy-and-paste code.",
+        pixCancel: "Cancel",
         placeholderOpen: "Type a message",
         placeholderClosed: "Reopen or accept this ticket to send a message.",
         signMessage: "Sign",
@@ -1403,6 +1408,8 @@ const messages = {
         ERR_WAPP_DOWNLOAD_MEDIA:
           "Could not download media from WhatsApp. Check the connections page.",
         ERR_INVALID_CREDENTIALS: "Authentication error. Please try again.",
+        ERR_INVALID_PIX_MESSAGE:
+          "The Pix code could not be sent in this conversation.",
         ERR_SENDING_WAPP_MSG:
           "Error sending WhatsApp message. Check the connections page.",
         ERR_DELETE_WAPP_MSG: "Could not delete WhatsApp message.",
