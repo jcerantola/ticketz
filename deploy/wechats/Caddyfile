@@ -1,0 +1,7 @@
+{
+	email {$WECHATS_EMAIL}
+}
+
+{$WECHATS_DOMAIN} {
+	reverse_proxy frontend:80
+}

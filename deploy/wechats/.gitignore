@@ -1,0 +1,4 @@
+.env
+.env.*
+.instalacao.lock
+backups/
