@@ -12,7 +12,7 @@ uma credencial que tenha acesso de leitura antes de instalar.
 Na pasta `deploy/wechats`, execute:
 
 ```bash
-bash install.sh instalar teste.exemplo.com.br admin@exemplo.com.br wechats-v0.1.0-rc.7
+bash install.sh instalar teste.exemplo.com.br admin@exemplo.com.br wechats-v0.1.0-rc.9
 ```
 
 O arquivo privado `.env` guarda o e-mail e a senha inicial de administrador
@@ -26,7 +26,7 @@ Faça um backup ou snapshot do servidor para preservar também os arquivos e
 volumes. Na pasta da instalação, execute:
 
 ```bash
-bash install.sh atualizar wechats-v0.1.0-rc.7
+bash install.sh atualizar wechats-v0.1.0-rc.9
 ```
 
 O instalador baixa as imagens antes de alterar a versão e salva a configuração
@@ -82,6 +82,16 @@ imagens estiverem disponíveis e as verificações da versão passarem. Marque
 tags com `-rc.N` como pré-lançamento. Para ativar o painel em uma instalação
 existente, copie o `compose.yaml` atualizado para a pasta da instalação,
 preserve o `.env` e siga o procedimento de atualização acima com a tag aprovada.
+
+### Incorporar versões do TicketZ
+
+A branch `main` do fork reúne as personalizações do WeChats. A rotina
+`atualizar-ticketz.yml` consulta os releases oficiais do TicketZ e abre um
+pull request quando encontra uma versão que ainda não entrou na `main`.
+Resolva os conflitos em uma branch de atualização e publique uma tag
+`wechats-v…-rc.N` para rodar os testes de instalação, atualização e recuperação.
+Após a validação, incorpore a branch à `main` preservando o commit de merge e
+publique o pré-lançamento do WeChats no GitHub.
 
 ## Mercado Pago (Pix)
 

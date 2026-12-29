@@ -90,6 +90,10 @@ jobs:
     needs: publicar
     runs-on: ubuntu-latest
     timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        base: [wechats-v0.1.0-rc.6, wechats-v0.1.0-rc.8]
     permissions:
       contents: read
       packages: read
@@ -104,7 +108,7 @@ jobs:
       - name: Atualizar e restaurar dados de teste
         env:
           GHCR_TOKEN: ${{ github.token }}
-          VERSAO_BASE: wechats-v0.1.0-rc.6
+          VERSAO_BASE: ${{ matrix.base }}
           WECHATS_PROXY_HTTP_PORT: "18080"
           WECHATS_PROXY_HTTPS_PORT: "18443"
         run: |
@@ -115,6 +119,12 @@ jobs:
           CREATE TABLE wechats_teste_instalador (id integer PRIMARY KEY);
           INSERT INTO wechats_teste_instalador VALUES (1);
           SQL
+          if [[ "$VERSAO_BASE" == "wechats-v0.1.0-rc.6" ]]; then
+            docker compose exec -T postgres psql -U wechats -d wechats -v ON_ERROR_STOP=1 <<'SQL'
+          ALTER TABLE "CampaignShipping" ADD COLUMN "messageId" VARCHAR(255);
+          CREATE INDEX idx_campaign_shipping_message_id ON "CampaignShipping" ("messageId");
+          SQL
+          fi
           bash install.sh atualizar "$GITHUB_REF_NAME"
           grep -qx "WECHATS_VERSION=$GITHUB_REF_NAME" .env
           [[ $(docker compose exec -T postgres psql -U wechats -d wechats -Atc 'SELECT id FROM wechats_teste_instalador;') == 1 ]]

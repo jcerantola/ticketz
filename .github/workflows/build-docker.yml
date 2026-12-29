@@ -24,6 +24,7 @@ permissions:
 
 jobs:
   build:
+    if: github.repository == 'ticketz-oss/ticketz'
     strategy:
       fail-fast: false
       matrix:
