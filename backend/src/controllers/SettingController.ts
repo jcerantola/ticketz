@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { Op } from "sequelize";
 
 import AppError from "../errors/AppError";
 
@@ -7,6 +8,8 @@ import ListSettingsService from "../services/SettingServices/ListSettingsService
 import GetPublicSettingService from "../services/SettingServices/GetPublicSettingService";
 import { GetSettingService } from "../services/SettingServices/GetSettingService";
 import { triggerGracefulShutdown } from "../utils/shutdown";
+import Invoices from "../models/Invoices";
+import GetSuperSettingService from "../services/SettingServices/GetSuperSettingService";
 
 type LogoRequest = {
   mode: string;
@@ -38,6 +41,27 @@ export const update = async (
 
   if (key.startsWith("_") && !req.user.isSuper) {
     throw new AppError("ERR_NO_PERMISSION", 403);
+  }
+  if (key === "_paymentGateway" && value === "mercadoPago") {
+    if (
+      !process.env.MERCADO_PAGO_ACCESS_TOKEN?.trim() ||
+      !process.env.MERCADO_PAGO_WEBHOOK_SECRET?.trim()
+    ) {
+      throw new AppError("ERR_MERCADO_PAGO_UNAVAILABLE", 503);
+    }
+    const activeGateway = await GetSuperSettingService({ key });
+    if (
+      activeGateway !== "mercadoPago" &&
+      (await Invoices.count({
+        where: {
+          status: "open",
+          payGw: { [Op.in]: ["efi", "owen"] },
+          txId: { [Op.not]: null }
+        }
+      }))
+    ) {
+      throw new AppError("ERR_MERCADO_PAGO_LEGACY_PENDING", 409);
+    }
   }
 
   const setting = await UpdateSettingService({

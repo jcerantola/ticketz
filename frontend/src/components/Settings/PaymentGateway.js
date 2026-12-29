@@ -51,6 +51,7 @@ import { toast } from "react-toastify";
 import { makeStyles } from "@material-ui/core/styles";
 import EfiSettings from "../PaymentGateways/Efi/EfiSettings";
 import PixTicketzSettings from "../PaymentGateways/PixTicketz/PixTicketzSettings";
+import toastError from "../../errors/toastError";
 
 const useStyles = makeStyles(_ => ({
   fieldContainer: {
@@ -78,12 +79,16 @@ export default function PaymentGateway(props) {
   }, [settings]);
 
   async function handleChangePaymentGateway(value) {
-    setPaymentGateway(value);
-    await update({
-      key: "_paymentGateway",
-      value
-    });
-    toast.success("Operação atualizada com sucesso.");
+    try {
+      await update({
+        key: "_paymentGateway",
+        value
+      });
+      setPaymentGateway(value);
+      toast.success("Operação atualizada com sucesso.");
+    } catch (err) {
+      toastError(err);
+    }
   }
 
   return (
@@ -102,6 +107,7 @@ export default function PaymentGateway(props) {
               <MenuItem value={""}>None</MenuItem>
               <MenuItem value={"pixTicketz"}>Pix Ticketz 💎</MenuItem>
               <MenuItem value={"efi"}>Efí</MenuItem>
+              <MenuItem value={"mercadoPago"}>Mercado Pago (Pix)</MenuItem>
             </Select>
           </FormControl>
         </Grid>

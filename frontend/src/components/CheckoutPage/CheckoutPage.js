@@ -16,6 +16,7 @@ import CheckoutSuccess from "./CheckoutSuccess";
 
 import api from "../../services/api";
 import toastError from "../../errors/toastError";
+import { i18n } from "../../translate/i18n";
 import { toast } from "react-toastify";
 import { AuthContext } from "../../context/Auth/AuthContext";
 
@@ -89,6 +90,11 @@ export default function CheckoutPage(props) {
       };
 
       const { data } = await api.post("/subscription", newValues);
+      if (data.status === "paid") {
+        toast.success(i18n.t("mercadoPago.invoicePaid"));
+        onClose();
+        return;
+      }
       setDatePayment(data);
       actions.setSubmitting(true);
       setActiveStep(activeStep + 1);

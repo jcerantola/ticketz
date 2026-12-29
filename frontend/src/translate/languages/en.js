@@ -1274,6 +1274,9 @@ const messages = {
         },
         openPaymentLink: "Open payment link"
       },
+      mercadoPago: {
+        invoicePaid: "This invoice has already been paid."
+      },
       messagesInput: {
         pixTitle: "Send Pix",
         pixCode: "Pix copy-and-paste code",
@@ -1408,6 +1411,17 @@ const messages = {
         ERR_WAPP_DOWNLOAD_MEDIA:
           "Could not download media from WhatsApp. Check the connections page.",
         ERR_INVALID_CREDENTIALS: "Authentication error. Please try again.",
+        ERR_MERCADO_PAGO_UNAVAILABLE:
+          "Mercado Pago is unavailable. Check the configuration or try again.",
+        ERR_MERCADO_PAGO_INVOICE: "This invoice cannot be paid via Pix.",
+        ERR_MERCADO_PAGO_EXISTING_CHARGE:
+          "This invoice already has a charge with a different provider.",
+        ERR_MERCADO_PAGO_EXPIRED:
+          "The Pix charge expired. Create a new charge.",
+        ERR_MERCADO_PAGO_PENDING:
+          "The Pix code is not available yet. Wait a moment and try again.",
+        ERR_MERCADO_PAGO_LEGACY_PENDING:
+          "Reconcile open Efí or PixPDV charges before switching providers.",
         ERR_INVALID_PIX_MESSAGE:
           "The Pix code could not be sent in this conversation.",
         ERR_SENDING_WAPP_MSG:

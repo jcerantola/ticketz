@@ -40,7 +40,7 @@
  */
 
 import { Request, Response } from "express";
-import { Op } from "sequelize";
+import { Op, Transaction } from "sequelize";
 import moment from "moment";
 import AppError from "../../errors/AppError";
 import GetSuperSettingService from "../SettingServices/GetSuperSettingService";
@@ -55,6 +55,10 @@ import {
   owenCreateSubscription,
   owenWebhook
 } from "./OwenServices";
+import {
+  mercadoPagoCheckStatus,
+  mercadoPagoCreateSubscription
+} from "./MercadoPagoServices";
 import Invoices from "../../models/Invoices";
 import { getIO } from "../../libs/socket";
 import Company from "../../models/Company";
@@ -85,6 +89,9 @@ export const payGatewayCreateSubscription = async (
     case "pixTicketz": {
       return owenCreateSubscription(req, res);
     }
+    case "mercadoPago": {
+      return mercadoPagoCreateSubscription(req, res);
+    }
     default: {
       throw new AppError("Unsupported payment gateway", 400);
     }
@@ -112,9 +119,16 @@ export const payGatewayReceiveWebhook = async (
   }
 };
 
-export const processInvoicePaid = async (invoice: Invoices) => {
+export const processInvoicePaid = async (
+  invoice: Invoices,
+  transaction?: Transaction
+) => {
   const company =
-    invoice.company || (await Company.findByPk(invoice.companyId));
+    (!transaction && invoice.company) ||
+    (await Company.findByPk(invoice.companyId, {
+      transaction,
+      lock: transaction?.LOCK.UPDATE
+    }));
 
   if (company) {
     const currentDueDate = moment(company.dueDate);
@@ -139,43 +153,55 @@ export const processInvoicePaid = async (invoice: Invoices) => {
         break;
     }
 
-    await company.update({
-      dueDate
-    });
-    await invoice.update({
-      status: "paid"
-    });
-    await company.reload();
-    const io = getIO();
+    await company.update({ dueDate }, { transaction });
+    await invoice.update({ status: "paid" }, { transaction });
+    await company.reload({ transaction });
+    const notify = () => {
+      getIO()
+        .to(`company-${invoice.companyId}-mainchannel`)
+        .to("super")
+        .emit(`company-${invoice.companyId}-payment`, {
+          action: "CONCLUIDA",
+          company,
+          invoiceId: invoice.id
+        });
+    };
+    if (transaction) transaction.afterCommit(notify);
+    else notify();
+    return true;
+  }
+  return false;
+};
 
+export const processInvoiceExpired = async (
+  invoice: Invoices,
+  transaction?: Transaction
+) => {
+  const io = getIO();
+
+  await invoice.update(
+    { txId: null, payGw: null, payGwData: null },
+    { transaction }
+  );
+
+  await invoice.reload({ transaction });
+
+  const notify = async () => {
+    const company =
+      invoice.company ||
+      (transaction
+        ? await Company.findByPk(invoice.companyId)
+        : await Invoices.findByPk(invoice.companyId));
     io.to(`company-${invoice.companyId}-mainchannel`)
       .to("super")
       .emit(`company-${invoice.companyId}-payment`, {
-        action: "CONCLUIDA",
+        action: "EXPIRADA",
         company,
         invoiceId: invoice.id
       });
-  }
-};
-
-export const processInvoiceExpired = async (invoice: Invoices) => {
-  const io = getIO();
-
-  await invoice.update({
-    txId: null,
-    payGw: null,
-    payGwData: null
-  });
-
-  await invoice.reload();
-
-  io.to(`company-${invoice.companyId}-mainchannel`)
-    .to("super")
-    .emit(`company-${invoice.companyId}-payment`, {
-      action: "EXPIRADA",
-      company: invoice.company || (await Invoices.findByPk(invoice.companyId)),
-      invoiceId: invoice.id
-    });
+  };
+  if (transaction) transaction.afterCommit(notify);
+  else await notify();
 };
 
 export const checkInvoicePayment = async (invoice: Invoices) => {
@@ -183,6 +209,8 @@ export const checkInvoicePayment = async (invoice: Invoices) => {
     efiCheckStatus(invoice);
   } else if (invoice.payGw === "owen") {
     owenCheckStatus(invoice);
+  } else if (invoice.payGw === "mercadoPago") {
+    mercadoPagoCheckStatus(invoice);
   }
 };
 

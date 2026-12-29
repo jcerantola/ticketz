@@ -1274,6 +1274,9 @@ const messages = {
         },
         openPaymentLink: "Abrir link de pagamento"
       },
+      mercadoPago: {
+        invoicePaid: "Esta fatura já foi paga."
+      },
       messagesInput: {
         pixTitle: "Enviar PIX",
         pixCode: "Código PIX Copia e Cola",
@@ -1410,6 +1413,16 @@ const messages = {
         ERR_WAPP_INVALID_CONTACT: "Este não é um número de Whatsapp válido.",
         ERR_WAPP_DOWNLOAD_MEDIA:
           "Não foi possível baixar mídia do WhatsApp. Verifique a página de conexões.",
+        ERR_MERCADO_PAGO_UNAVAILABLE:
+          "Mercado Pago indisponível. Verifique a configuração ou tente novamente.",
+        ERR_MERCADO_PAGO_INVOICE: "Esta fatura não pode ser paga via Pix.",
+        ERR_MERCADO_PAGO_EXISTING_CHARGE:
+          "Esta fatura já tem uma cobrança em outro provedor.",
+        ERR_MERCADO_PAGO_EXPIRED: "O Pix expirou. Gere uma nova cobrança.",
+        ERR_MERCADO_PAGO_PENDING:
+          "O Pix ainda não está disponível. Aguarde um momento e tente novamente.",
+        ERR_MERCADO_PAGO_LEGACY_PENDING:
+          "Concilie as cobranças abertas da Efí ou do PixPDV antes de trocar de provedor.",
         ERR_INVALID_PIX_MESSAGE:
           "Não foi possível enviar o código PIX neste atendimento.",
         ERR_INVALID_CREDENTIALS:

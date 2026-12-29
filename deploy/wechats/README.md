@@ -67,3 +67,33 @@ no `.env`. Para consultar o estado dos serviços:
 docker compose --env-file .env ps
 docker compose --env-file .env logs --tail=100 backend frontend proxy
 ```
+
+## Mercado Pago (Pix)
+
+No ambiente de homologação, use as credenciais de teste de uma aplicação do
+Mercado Pago para Checkout Transparente com Orders. Configure no arquivo
+privado `.env` da instalação:
+
+```dotenv
+MERCADO_PAGO_ACCESS_TOKEN=
+MERCADO_PAGO_WEBHOOK_SECRET=
+```
+
+Use o Access Token do ambiente escolhido e a assinatura secreta da sessão de
+Webhooks do Mercado Pago. Mantenha as credenciais no backend e recrie o
+contêiner depois de salvar o arquivo.
+
+No painel do Mercado Pago, configure o evento **Order** para o endereço:
+
+```text
+https://teste.exemplo.com.br/backend/subscription/mercadopago/webhook
+```
+
+No WeChats, use a conta de superadministrador e selecione **Mercado Pago (Pix)**
+nas configurações de pagamento. Concilie cobranças pendentes da Efí e do PixPDV
+antes da troca. O Pix do Mercado Pago usa o valor em reais já gravado na fatura
+e o e-mail da conta que solicitou a cobrança.
+
+Em homologação, verifique a geração de Pix, a confirmação por webhook, a
+renovação do vencimento e o reenvio da mesma notificação. A renovação deve
+acontecer uma única vez antes de usar credenciais de produção.
