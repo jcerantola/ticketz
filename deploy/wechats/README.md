@@ -86,8 +86,10 @@ preserve o `.env` e siga o procedimento de atualização acima com a tag aprovad
 ### Incorporar versões do TicketZ
 
 A branch `main` do fork reúne as personalizações do WeChats. A rotina
-`atualizar-ticketz.yml` consulta os releases oficiais do TicketZ e abre um
-pull request quando encontra uma versão que ainda não entrou na `main`.
+`atualizar-ticketz.yml` consulta os releases oficiais do TicketZ e prepara uma
+branch quando encontra uma versão que ainda não entrou na `main`. Se o
+GitHub bloquear a abertura automática do pull request, a execução mostra o
+link para abri-lo no resumo do GitHub Actions.
 Resolva os conflitos em uma branch de atualização e publique uma tag
 `wechats-v…-rc.N` para rodar os testes de instalação, atualização e recuperação.
 Após a validação, incorpore a branch à `main` preservando o commit de merge e

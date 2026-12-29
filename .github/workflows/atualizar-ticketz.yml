@@ -24,7 +24,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Abrir pull request para a versão oficial
+      - name: Preparar a revisão da versão oficial
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -55,8 +55,17 @@ jobs:
             git push origin "$commit:refs/heads/$branch"
           fi
 
-          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+          if resultado=$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
             --title "Incorporar TicketZ $tag" \
             --body "Versão oficial: https://github.com/$upstream/releases/tag/$tag
 
-          Revise os conflitos e valide as personalizações em homologação. Use um commit de merge para preservar o histórico da versão oficial."
+          Revise os conflitos e valide as personalizações em homologação. Use um commit de merge para preservar o histórico da versão oficial." 2>&1); then
+            printf '%s\n' "$resultado"
+          elif [[ "$resultado" == *"GitHub Actions is not permitted to create or approve pull requests"* ]]; then
+            url="https://github.com/$GITHUB_REPOSITORY/compare/main...${branch}?expand=1"
+            printf 'TicketZ %s disponível para revisão.\n\n[Abrir pull request](%s)\n' "$tag" "$url" >> "$GITHUB_STEP_SUMMARY"
+            printf 'Branch %s pronta para revisão.\n' "$branch"
+          else
+            printf '%s\n' "$resultado" >&2
+            exit 1
+          fi
