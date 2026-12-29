@@ -1199,6 +1199,18 @@ const messages = {
         AllowSpy: {
           title: "Permitir Espiar Tickets"
         },
+        wechatsUpdates: {
+          title: "Atualizações",
+          installed: "Versão instalada {{version}}",
+          checking: "Verificando atualizações…",
+          failed:
+            "Não foi possível consultar as versões do WeChats. Tente novamente.",
+          available: "Versão {{version}} disponível.",
+          current: "O WeChats está atualizado.",
+          noRelease: "Nenhuma versão foi liberada para este ambiente.",
+          check: "Verificar atualizações",
+          notes: "Ver notas da versão"
+        },
         docker: {
           title: "Containers Docker",
           description:

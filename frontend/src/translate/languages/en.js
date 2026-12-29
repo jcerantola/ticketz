@@ -1200,6 +1200,17 @@ const messages = {
         AllowSpy: {
           title: "Allow Spy on Tickets"
         },
+        wechatsUpdates: {
+          title: "Updates",
+          installed: "Installed version {{version}}",
+          checking: "Checking for updates…",
+          failed: "Could not check WeChats releases. Try again.",
+          available: "Version {{version}} is available.",
+          current: "WeChats is up to date.",
+          noRelease: "No releases are available for this environment.",
+          check: "Check for updates",
+          notes: "View release notes"
+        },
         docker: {
           title: "Docker Containers",
           description:

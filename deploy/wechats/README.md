@@ -68,6 +68,21 @@ docker compose --env-file .env ps
 docker compose --env-file .env logs --tail=100 backend frontend proxy
 ```
 
+## Avisos de versão no painel
+
+Em **Configurações → Atualizações**, o superadministrador pode consultar a versão
+instalada e abrir as notas quando houver uma versão mais nova. A consulta usa os
+releases publicados em [jcerantola/ticketz](https://github.com/jcerantola/ticketz/releases)
+e pode levar até cinco minutos para refletir uma publicação. Instalações
+estáveis recebem avisos de versões estáveis. Instalações RC também recebem
+avisos de pré-lançamentos.
+
+Publique o release no GitHub usando a tag correspondente depois que as duas
+imagens estiverem disponíveis e as verificações da versão passarem. Marque
+tags com `-rc.N` como pré-lançamento. Para ativar o painel em uma instalação
+existente, copie o `compose.yaml` atualizado para a pasta da instalação,
+preserve o `.env` e siga o procedimento de atualização acima com a tag aprovada.
+
 ## Mercado Pago (Pix)
 
 No ambiente de homologação, use as credenciais de teste de uma aplicação do

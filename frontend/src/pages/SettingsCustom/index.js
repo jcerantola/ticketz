@@ -24,6 +24,7 @@ import CompaniesManager from "../../components/CompaniesManager";
 import PlansManager from "../../components/PlansManager";
 import HelpsManager from "../../components/HelpsManager";
 import ContainersManager from "../../components/ContainersManager";
+import WeChatsUpdates from "../../components/Settings/WeChatsUpdates";
 import Options from "../../components/Settings/Options";
 import Whitelabel from "../../components/Settings/Whitelabel";
 import PaymentGateway from "../../components/Settings/PaymentGateway";
@@ -247,6 +248,12 @@ const SettingsCustom = () => {
                   value={"i18n"}
                 />
               ) : null}
+              {isSuper() && config.WECHATS_VERSION ? (
+                <Tab
+                  label={i18n.t("settings.wechatsUpdates.title")}
+                  value="wechatsUpdates"
+                />
+              ) : null}
               {isSuper() && config.TZAUTOINSTALLER === "1" ? (
                 <Tab
                   label={i18n.t("settings.docker.title")}
@@ -300,6 +307,11 @@ const SettingsCustom = () => {
                     {isSuper() && (
                       <MenuItem value="i18n">
                         {i18n.t("settings.i18nSettings.title")}
+                      </MenuItem>
+                    )}
+                    {isSuper() && config.WECHATS_VERSION && (
+                      <MenuItem value="wechatsUpdates">
+                        {i18n.t("settings.wechatsUpdates.title")}
                       </MenuItem>
                     )}
                     {isSuper() && config.TZAUTOINSTALLER === "1" && (
@@ -389,6 +401,15 @@ const SettingsCustom = () => {
                   >
                     <I18nSettings />
                   </TabPanel>
+                  {config.WECHATS_VERSION && (
+                    <TabPanel
+                      className={classes.container}
+                      value={tab}
+                      name="wechatsUpdates"
+                    >
+                      <WeChatsUpdates installedVersion={config.WECHATS_VERSION} />
+                    </TabPanel>
+                  )}
                   {config.TZAUTOINSTALLER === "1" && (
                     <TabPanel
                       className={classes.container}
