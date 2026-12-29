@@ -104,7 +104,7 @@ jobs:
       - name: Atualizar e restaurar dados de teste
         env:
           GHCR_TOKEN: ${{ github.token }}
-          VERSAO_BASE: wechats-v0.1.0-rc.5
+          VERSAO_BASE: wechats-v0.1.0-rc.6
           WECHATS_PROXY_HTTP_PORT: "18080"
           WECHATS_PROXY_HTTPS_PORT: "18443"
         run: |
@@ -118,6 +118,8 @@ jobs:
           bash install.sh atualizar "$GITHUB_REF_NAME"
           grep -qx "WECHATS_VERSION=$GITHUB_REF_NAME" .env
           [[ $(docker compose exec -T postgres psql -U wechats -d wechats -Atc 'SELECT id FROM wechats_teste_instalador;') == 1 ]]
+          [[ $(docker compose exec -T postgres psql -U wechats -d wechats -Atc "SELECT to_regclass('public.idx_campaign_shipping_message_id');") == idx_campaign_shipping_message_id ]]
+          [[ $(docker compose exec -T postgres psql -U wechats -d wechats -Atc "SELECT COUNT(*) FROM \"SequelizeMeta\" WHERE name::text LIKE '2026121808300_-%.js';") == 2 ]]
 
           backups=(backups/"$VERSAO_BASE".*)
           backup=${backups[0]}

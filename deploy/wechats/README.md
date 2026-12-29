@@ -12,7 +12,7 @@ uma credencial que tenha acesso de leitura antes de instalar.
 Na pasta `deploy/wechats`, execute:
 
 ```bash
-bash install.sh instalar teste.exemplo.com.br admin@exemplo.com.br wechats-v0.1.0-rc.6
+bash install.sh instalar teste.exemplo.com.br admin@exemplo.com.br wechats-v0.1.0-rc.7
 ```
 
 O arquivo privado `.env` guarda o e-mail e a senha inicial de administrador
@@ -26,7 +26,7 @@ Faça um backup ou snapshot do servidor para preservar também os arquivos e
 volumes. Na pasta da instalação, execute:
 
 ```bash
-bash install.sh atualizar NOVA_TAG_PUBLICADA
+bash install.sh atualizar wechats-v0.1.0-rc.7
 ```
 
 O instalador baixa as imagens antes de alterar a versão e salva a configuração

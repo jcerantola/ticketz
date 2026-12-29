@@ -11,7 +11,7 @@ email_format='^[[:alnum:]_.+%-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}$'
 usage() {
   cat <<'EOF'
 Uso:
-  bash install.sh instalar dominio.exemplo.com.br email@exemplo.com.br wechats-v0.1.0-rc.6
+  bash install.sh instalar dominio.exemplo.com.br email@exemplo.com.br wechats-v0.1.0-rc.7
   bash install.sh atualizar NOVA_TAG_PUBLICADA
 EOF
 }
